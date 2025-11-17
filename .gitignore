@@ -1,0 +1,36 @@
+# Runtime files
+*.log
+*.pid
+*.lock
+*.cache
+*.tmp
+*.bak
+*.swp
+*.swo
+*.DS_Store
+*.Thumbs.db
+*.vs
+*.vscode/settings.json
+
+# Temporary build files
+bin/
+obj/
+*.userprefs
+*.suo
+*.user
+*.rsuser
+*.ncrunchproject
+*.ncrunchsolution
+*.coverage
+*.coveragexml
+*.testsettings
+*.vspscc
+*.vssscc
+
+# IDE-specific files
+.idea/
+.vscode/
+
+# OS-specific files
+.DS_Store
+Thumbs.db

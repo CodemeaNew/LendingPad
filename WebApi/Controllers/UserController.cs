@@ -24,10 +24,21 @@ namespace WebApi.Controllers
             _updateUserService = updateUserService;
         }
 
+        // Create with caller-supplied id
         [Route("{userId:guid}/create")]
         [HttpPost]
         public HttpResponseMessage CreateUser(Guid userId, [FromBody] UserModel model)
         {
+            var user = _createUserService.Create(userId, model.Name, model.Email, model.Type, model.AnnualSalary, model.Tags);
+            return Found(new UserData(user));
+        }
+
+        // Create without supplying id (POST /users/create) — Postman may call this form.
+        [Route("create")]
+        [HttpPost]
+        public HttpResponseMessage CreateUser([FromBody] UserModel model)
+        {
+            var userId = Guid.NewGuid();
             var user = _createUserService.Create(userId, model.Name, model.Email, model.Type, model.AnnualSalary, model.Tags);
             return Found(new UserData(user));
         }
@@ -68,8 +79,11 @@ namespace WebApi.Controllers
 
         [Route("list")]
         [HttpGet]
-        public HttpResponseMessage GetUsers(int skip, int take, UserTypes? type = null, string name = null, string email = null)
+        public HttpResponseMessage GetUsers(int skip = 0, int take = 100, UserTypes? type = null, string name = null, string email = null)
         {
+            if (skip < 0) skip = 0;
+            if (take <= 0) take = 100;
+
             var users = _getUserService.GetUsers(type, name, email)
                                        .Skip(skip).Take(take)
                                        .Select(q => new UserData(q))
@@ -87,9 +101,20 @@ namespace WebApi.Controllers
 
         [Route("list/tag")]
         [HttpGet]
-        public HttpResponseMessage GetUsersByTag(string tag)
+        public HttpResponseMessage GetUsersByTag(string tag, int skip = 0, int take = 100)
         {
-            throw new NotImplementedException();
+            if (string.IsNullOrEmpty(tag))
+            {
+                return Found(new System.Collections.Generic.List<UserData>());
+            }
+
+            var users = _getUserService.GetUsers()
+                                       .Where(u => u.Tags != null && System.Linq.Enumerable.Contains(u.Tags, tag))
+                                       .Skip(skip)
+                                       .Take(take)
+                                       .Select(u => new UserData(u))
+                                       .ToList();
+            return Found(users);
         }
     }
 }
